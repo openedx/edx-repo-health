@@ -76,6 +76,7 @@ async def get_last_pull_date(github_repo):
 
     if len(data['search']['nodes']):
         return data['search']['nodes'][0]['createdAt'][:10]
+    return None
 
 async def get_total_and_oldest_renovate_pull_requests(github_repo):
     """

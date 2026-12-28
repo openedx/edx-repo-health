@@ -5,7 +5,7 @@ from unittest import mock
 
 import pytest
 
-from repo_health.check_renovate import MODULE_DICT_KEY, check_renovate
+from repo_health.check_renovate import MODULE_DICT_KEY, check_renovate, get_last_pull_date
 
 
 def get_repo_path(repo_name):
@@ -46,3 +46,15 @@ async def test_check_renovate_false(mock_get_last_pull_date, mock_get_total_and_
     await check_renovate(all_results, repo_path=get_repo_path('js_repo'), github_repo=github_repo_mock())
 
     assert all_results[MODULE_DICT_KEY]['configured'] is False
+
+
+@pytest.mark.parametrize("nodes, expected_date", [
+    ([{"createdAt": "2026-12-11T19:24:59Z"}], "2026-12-11"),
+    ([], None),
+])
+@pytest.mark.asyncio
+async def test_get_last_pull_date(nodes, expected_date):
+    github_repo = mock.Mock()
+    github_repo.object.http.request = mock.AsyncMock(return_value={"search": {"nodes": nodes}})
+
+    assert await get_last_pull_date(github_repo) == expected_date
